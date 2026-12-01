@@ -1,0 +1,78 @@
+package com.example.skateparkisitdry.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.skateparkisitdry.ParkStatus
+import com.example.skateparkisitdry.R
+import com.example.skateparkisitdry.data.testParks
+import com.example.skateparkisitdry.ui.theme.SkateparkIsItDryTheme
+@Composable
+fun ParkDetailRoute(
+    modifier: Modifier = Modifier,
+    viewModel: SkateparkDetailsViewModel = viewModel(factory = SkateparkDetailsViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    ParkDetailScreen(uiState = uiState, onWetClick = viewModel::reportWet, modifier = modifier)
+}
+
+@Composable
+fun ParkDetailScreen(  // Draw the screen
+    uiState: ParkDetailUiState,
+    onWetClick: () -> Unit,
+    modifier: Modifier = Modifier
+){
+    Scaffold(modifier = modifier) { innerPadding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(30.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            val park = uiState.park
+            if (park == null) {
+                Text(text = stringResource(R.string.no_park_selected))
+            } else {
+                val statusText = when (uiState.status) { // What state to show for current skatepark
+                    ParkStatus.UNKNOWN -> R.string.status_unknown
+                    ParkStatus.DRY -> R.string.status_dry
+                    ParkStatus.WET -> R.string.status_wet
+                }
+                Text(text = park.name)
+                Text(text = stringResource(statusText))
+                Button(
+                    onClick = onWetClick, // When user clicks "Wet?"
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text(stringResource(R.string.wet_questionmark))
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ParkDetailScreenPreview() {
+    SkateparkIsItDryTheme {
+        ParkDetailScreen(uiState = ParkDetailUiState(park = testParks.first()), onWetClick = {})
+    }
+}

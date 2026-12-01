@@ -6,4 +6,5 @@
     <string name="status_unknown">UNKNOWN</string>
     <string name="screen_park_list">Skateparks</string>
     <string name="screen_park_detail">Skatepark Details</string>
+    <string name="no_park_selected">No park selected.</string>
 </resources>
