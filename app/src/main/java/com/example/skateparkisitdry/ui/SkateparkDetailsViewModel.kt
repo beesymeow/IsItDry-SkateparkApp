@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.skateparkisitdry.ParkStatus
+import com.example.skateparkisitdry.model.ParkStatus
 import com.example.skateparkisitdry.SkateparkApplication
 import com.example.skateparkisitdry.data.SkateparkRepository
 import com.example.skateparkisitdry.model.Skatepark

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,9 +18,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.skateparkisitdry.ParkStatus
+import com.example.skateparkisitdry.model.ParkStatus
 import com.example.skateparkisitdry.R
 import com.example.skateparkisitdry.data.testParks
+import com.example.skateparkisitdry.model.ParkType
 import com.example.skateparkisitdry.ui.theme.SkateparkIsItDryTheme
 @Composable
 fun ParkDetailRoute(
@@ -36,6 +38,7 @@ fun ParkDetailScreen(  // Draw the screen
     uiState: ParkDetailUiState,
     onWetClick: () -> Unit,
     modifier: Modifier = Modifier
+
 ){
     Scaffold(modifier = modifier) { innerPadding ->
         Column(
@@ -43,7 +46,7 @@ fun ParkDetailScreen(  // Draw the screen
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(30.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             val park = uiState.park
             if (park == null) {
@@ -54,7 +57,23 @@ fun ParkDetailScreen(  // Draw the screen
                     ParkStatus.DRY -> R.string.status_dry
                     ParkStatus.WET -> R.string.status_wet
                 }
-                Text(text = park.name)
+                Text(text = park.name,             // Name
+                    style = MaterialTheme.typography.headlineMedium)
+
+                var parkTypeString = ""                              // Park Type
+                when(park.parkType){
+                    ParkType.OUTDOOR -> parkTypeString = stringResource(R.string.outdoor_park)
+                    else -> parkTypeString = stringResource(R.string.indoor_park)
+                }
+                Text(text = "Park Type: $parkTypeString",
+                    style = MaterialTheme.typography.bodyLarge)
+
+                Text(text = park.address,                                  //Address
+                    style = MaterialTheme.typography.bodyMedium)
+
+                park.what3words?.let { Text(text = it,
+                    style = MaterialTheme.typography.bodyMedium) } // If what3words is null then dont show
+
                 Text(text = stringResource(statusText))
                 Button(
                     onClick = onWetClick, // When user clicks "Wet?"

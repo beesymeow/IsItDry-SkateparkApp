@@ -3,8 +3,10 @@
     <string name="status_wet">Status: Wet</string>
     <string name="status_dry">Status: Dry</string>
     <string name="wet_questionmark">Wet?</string>
-    <string name="status_unknown">UNKNOWN</string>
+    <string name="status_unknown">Status: Unknown</string>
     <string name="screen_park_list">Skateparks</string>
     <string name="screen_park_detail">Skatepark Details</string>
     <string name="no_park_selected">No park selected.</string>
+    <string name="outdoor_park">Outdoor Park</string>
+    <string name="indoor_park">Indoor Park</string>
 </resources>

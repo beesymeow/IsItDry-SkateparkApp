@@ -19,5 +19,20 @@ val testParks = listOf(
         shade = Shade.NONE,
         surface = Surface.SMOOTHISH,
         sourceUrl = "https://skateparks.skateboardscotland.com/bridge-of-don-skatepark/"
+    ),
+
+    Skatepark(
+        id = "parkTwo",
+        name = "Westburn",
+        address = "Westburn Park, Aberdeen, Scotland, AB22 8PE",
+        what3words = null,
+        parkType = ParkType.OUTDOOR,
+        latitude = 57.19004,
+        longitude = -2.13423,
+        drainage = Drainage.GOOD,
+        shade = Shade.NONE,
+        surface = Surface.SMOOTH,
+        sourceUrl = "https://skateparks.skateboardscotland.com/westburn-skatepark/"
     )
+
 )
