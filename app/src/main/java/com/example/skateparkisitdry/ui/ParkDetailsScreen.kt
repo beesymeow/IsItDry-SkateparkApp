@@ -60,18 +60,17 @@ fun ParkDetailScreen(  // Draw the screen
                 Text(text = park.name,             // Name
                     style = MaterialTheme.typography.headlineMedium)
 
-                var parkTypeString = ""                              // Park Type
-                when(park.parkType){
-                    ParkType.OUTDOOR -> parkTypeString = stringResource(R.string.outdoor_park)
-                    else -> parkTypeString = stringResource(R.string.indoor_park)
+                var parkTypeString = when(park.parkType){            // Park Type
+                    ParkType.OUTDOOR -> stringResource(R.string.outdoor_park)
+                    else -> stringResource(R.string.indoor_park)
                 }
-                Text(text = "Park Type: $parkTypeString",
+                Text(text = stringResource(R.string.park_type_label, parkTypeString),
                     style = MaterialTheme.typography.bodyLarge)
 
-                Text(text = park.address,                                  //Address
+                Text(text = stringResource(R.string.address_label, park.address),      // Address                             //Address
                     style = MaterialTheme.typography.bodyMedium)
 
-                park.what3words?.let { Text(text = it,
+                park.what3words?.let { Text(text = "| what3words\n$it",
                     style = MaterialTheme.typography.bodyMedium) } // If what3words is null then dont show
 
                 Text(text = stringResource(statusText))

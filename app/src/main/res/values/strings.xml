@@ -9,4 +9,6 @@
     <string name="no_park_selected">No park selected.</string>
     <string name="outdoor_park">Outdoor Park</string>
     <string name="indoor_park">Indoor Park</string>
+    <string name="park_type_label">| Park Type\n%1$s</string>
+    <string name="address_label">| Address %1$s</string>
 </resources>
