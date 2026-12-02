@@ -29,6 +29,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.skateparkisitdry.data.SkateparkRepository
 import com.example.skateparkisitdry.data.testParks
 import com.example.skateparkisitdry.ui.ParkDetailRoute
+import com.example.skateparkisitdry.ui.ParkListRoute
 import com.example.skateparkisitdry.ui.ParkListScreen
 import com.example.skateparkisitdry.ui.ParkScreen
 import com.example.skateparkisitdry.ui.theme.SkateparkIsItDryTheme
@@ -49,20 +50,18 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SkateparkApp(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    modifier: Modifier = Modifier
 ) {
-    val application = LocalContext.current.applicationContext as SkateparkApplication
-    val repository: SkateparkRepository = application.container.skateparkRepository
 
     NavHost(
         navController = navController,
-        startDestination = ParkScreen.ParkList.name
+        startDestination = ParkScreen.ParkList.name,
+        modifier = modifier
     ) {
         composable(route = ParkScreen.ParkList.name){
-            ParkListScreen(
-                parks = repository.parks, // Gets list from repository
-                onParkClick = { parkId ->
-                    repository.selectPark(parkId) // Select park user clicked with corresponding id
+            ParkListRoute(
+                onParkClick = {
                     navController.navigate(ParkScreen.ParkDetail.name)
                 }
             )

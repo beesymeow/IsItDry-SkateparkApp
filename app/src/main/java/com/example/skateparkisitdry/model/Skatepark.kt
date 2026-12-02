@@ -1,10 +1,17 @@
 package com.example.skateparkisitdry.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable            // enums match exactly with database
 enum class ParkType { OUTDOOR, INDOOR }
+@Serializable
 enum class Drainage { GOOD, MODERATE, POOR }
+@Serializable
 enum class Shade { NONE, PARTLY, COVERED }
+@Serializable
 enum class Surface { SMOOTH, SMOOTHISH, ROUGH, WOOD }
 
+@Serializable
 data class Skatepark(
     val id: String,
     val name: String,

@@ -10,5 +10,7 @@
     <string name="outdoor_park">Outdoor Park</string>
     <string name="indoor_park">Indoor Park</string>
     <string name="park_type_label">| Park Type\n%1$s</string>
-    <string name="address_label">| Address %1$s</string>
+    <string name="address_label">| Address\n%1$s</string>
+    <string name="load_parks_failed">Couldn\'t load skateparks</string>
+    <string name="retry">Retry?</string>
 </resources>
