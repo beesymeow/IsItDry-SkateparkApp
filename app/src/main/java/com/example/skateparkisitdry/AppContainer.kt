@@ -19,12 +19,12 @@ class DefaultAppContainer : AppContainer {
     private val baseUrl = "https://skateparkapp-a7248-default-rtdb.europe-west1.firebasedatabase.app/"
 
     private val json = Json {
-        ignoreUnknownKeys = true
+        ignoreUnknownKeys = true // New fields in database skipped if will crash the app
         coerceInputValues = true
     }
     private val retrofit by lazy {
         Retrofit.Builder()
-            .baseUrl(baseUrl)
+            .baseUrl(baseUrl)    // Change api call to a kotlin object
             .addConverterFactory(json.asConverterFactory(MediaType.get("application/json")))
             .build()
     }
@@ -33,7 +33,7 @@ class DefaultAppContainer : AppContainer {
         retrofit.create(SkateparkApiService::class.java)
     }
 
-    override val skateparkRepository: SkateparkRepository by lazy {
+    override val skateparkRepository: SkateparkRepository by lazy { // ViewModel abstracted from firebase
         NetworkSkateparkRepository(apiService = apiService)
     }
 }

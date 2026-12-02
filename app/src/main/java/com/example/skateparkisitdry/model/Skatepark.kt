@@ -16,7 +16,7 @@ data class Skatepark(
     val id: String,
     val name: String,
     val address: String,
-    val what3words: String? = null,
+    val what3words: String? = null, // what3words can be null or missing  (? or =null) as not every park has one
     val parkType: ParkType,
     val latitude: Double,
     val longitude: Double,

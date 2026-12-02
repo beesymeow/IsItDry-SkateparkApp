@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class ParkListUiState(
+data class ParkListUiState(      // ui state for lst of parks
     val parks: List<Skatepark> = emptyList(),
     val isLoading: Boolean = true,
     val errorMessage: String? = null
@@ -26,8 +26,8 @@ class ParkListViewModel(
     private val repository: SkateparkRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ParkListUiState())
-    val uiState: StateFlow<ParkListUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(ParkListUiState()) //Only viewmodel can write to
+    val uiState: StateFlow<ParkListUiState> = _uiState.asStateFlow() // Route can only read uistate
 
     init {
         // The repository loads in the background, this catches the result when it arrives
@@ -44,7 +44,7 @@ class ParkListViewModel(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 repository.loadParks()
-            } catch (t: Throwable) {
+            } catch (t: Throwable) {  // Log instead of crashing
                 Log.e("ParkListVM", "Failed to load parks", t) // Shows in Logcat
                 _uiState.update { it.copy(isLoading = false, errorMessage = "failed") }
             }
@@ -55,7 +55,7 @@ class ParkListViewModel(
         repository.selectPark(parkId)
     }
 
-    companion object {
+    companion object {// application_key gives container from factory
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[APPLICATION_KEY] as SkateparkApplication)

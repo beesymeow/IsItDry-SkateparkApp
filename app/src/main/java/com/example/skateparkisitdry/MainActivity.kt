@@ -54,12 +54,12 @@ fun SkateparkApp(
     modifier: Modifier = Modifier
 ) {
 
-    NavHost(
+    NavHost(  // Only controls navigation
         navController = navController,
         startDestination = ParkScreen.ParkList.name,
         modifier = modifier
     ) {
-        composable(route = ParkScreen.ParkList.name){
+        composable(route = ParkScreen.ParkList.name){  // Each root gets own composable and state
             ParkListRoute(
                 onParkClick = {
                     navController.navigate(ParkScreen.ParkDetail.name)

@@ -7,5 +7,5 @@ interface SkateparkApiService {
 
     // get relative to baseUrl
     @GET("parks.json")
-    suspend fun getParks(): Map<String, Skatepark>?
-}
+    suspend fun getParks(): Map<String, Skatepark>? // Map since data is key/park object pair
+}                                         // Nullable so no crash if call returns null
