@@ -23,6 +23,9 @@ import com.example.skateparkisitdry.R
 import com.example.skateparkisitdry.data.testParks
 import com.example.skateparkisitdry.model.ParkType
 import com.example.skateparkisitdry.ui.theme.SkateparkIsItDryTheme
+import java.time.format.DateTimeFormatter
+
+private val TIME_FORMAT = DateTimeFormatter.ofPattern("EEE HH:mm") // shows "Wed 1630"
 @Composable
 fun ParkDetailRoute(
     modifier: Modifier = Modifier,
@@ -73,7 +76,29 @@ fun ParkDetailScreen(  // Draw the screen
                 park.what3words?.let { Text(text = "| what3words\n$it",
                     style = MaterialTheme.typography.bodyMedium) } // If what3words is null then dont show
 
+                val hoursAgo = uiState.lastRainHoursAgo  // When last rained?
+                val rainText = when {
+                    park.parkType == ParkType.INDOOR -> null   // not for indoor park
+                    uiState.weather == null -> null          //if failed
+                    uiState.rainNow -> stringResource(R.string.raining_now) // if raining now
+                    hoursAgo == null -> stringResource(R.string.no_recent_rain) // not rained recenty
+                    hoursAgo == 1 -> stringResource(R.string.last_rained_just_now) //rained just now
+                    else -> stringResource(R.string.last_rained_hours, hoursAgo) //how long ago last rain
+                }
+
+                rainText?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyLarge)
+                }
+
                 Text(text = stringResource(statusText))
+
+                uiState.nextDry?.let { next -> // only draws when there is value
+                    Text(
+                        text = stringResource(R.string.next_dry, next.format(TIME_FORMAT)), // viewmodel holds the time, screen formats it
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
                 Button(
                     onClick = onWetClick, // When user clicks "Wet?"
                     modifier = Modifier

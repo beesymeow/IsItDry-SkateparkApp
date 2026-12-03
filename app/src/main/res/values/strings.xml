@@ -13,4 +13,9 @@
     <string name="address_label">| Address\n%1$s</string>
     <string name="load_parks_failed">Couldn\'t load skateparks</string>
     <string name="retry">Retry?</string>
+    <string name="raining_now">Raining now</string>
+    <string name="last_rained_just_now">Last rained | just now</string>
+    <string name="last_rained_hours">Last rained | %1$d hours ago</string>
+    <string name="no_recent_rain">No recent rain</string>
+    <string name="next_dry">"Next dry | %1$s"</string>
 </resources>
