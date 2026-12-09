@@ -119,7 +119,7 @@ class SkateparkDetailsViewModel(
                     (weather.hourly.precipitation.getOrNull(it) ?: 0.0) > 0.0
                 }
 
-                val drying = DryingModel.compute(park, weather.hourly, now, wetSince = now) // Check drying formula for specific skatepark at this time
+                val drying = DryingModel.compute(park, weather.hourly, now, wetSince = reportTime) // Check drying formula for specific skatepark at this time
 
                 _uiState.update {
                     it.copy(
@@ -136,6 +136,7 @@ class SkateparkDetailsViewModel(
 
             } catch(t: Throwable){                              // log error instead of crash
                 Log.e("SkateparkDetailsVM", "FAILED to load weather", t)
+                _uiState.update { it.copy(weatherError = true, status = ParkStatus.UNKNOWN, nextDry = null) } // Show weather failed to load
             }
         }
     }

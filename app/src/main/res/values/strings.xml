@@ -17,6 +17,7 @@
     <string name="last_rained_just_now">Last rained | just now</string>
     <string name="last_rained_hours">Last rained | %1$d hours ago</string>
     <string name="no_recent_rain">No recent rain</string>
+    <string name="not_dry_soon">Raining for next 2 days</string>
     <string name="next_dry">"Next dry | %1$s"</string>
     <string name="reported_wet_recently">Reported Wet | Just now</string>
     <string name="reported_wet_time">Reported Wet | %1$d hours ago</string>

@@ -119,6 +119,13 @@ fun ParkDetailScreen(  // Draw the screen
                     )
                 }
 
+                if (uiState.status == ParkStatus.WET && uiState.nextDry == null && !uiState.weatherError) {
+                    Text(
+                        text = stringResource(R.string.not_dry_soon),  // Shows text for when raining for next 2 days.
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
                 if(park.parkType != ParkType.INDOOR) { // Only show wet button if outdoor park since indoor cant be wet
                     Button(
                         onClick = onWetClick, // When user clicks "Wet?"
