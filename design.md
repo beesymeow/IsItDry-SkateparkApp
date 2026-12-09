@@ -19,7 +19,7 @@ COULD - None
 
 ## UI/UX and View Layer
 
-`Screenchots/List1.png` `Screenchots/List2.png` `Screenchots/Details1.png` `Screenchots/Details2.png` `Screenchots/Details3.png`
+`Screenshots/List1.png` `Screenshots/List2.png` `Screenshots/Details1.png` `Screenshots/Details2.png` `Screenshots/Details3.png`
 
 
 
