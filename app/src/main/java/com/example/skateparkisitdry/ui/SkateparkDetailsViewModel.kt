@@ -12,7 +12,9 @@ import com.example.skateparkisitdry.model.ParkStatus
 import com.example.skateparkisitdry.SkateparkApplication
 import com.example.skateparkisitdry.data.SkateparkRepository
 import com.example.skateparkisitdry.data.WeatherRepository
+import com.example.skateparkisitdry.data.WetReportRepository
 import com.example.skateparkisitdry.model.DryingModel
+import com.example.skateparkisitdry.model.ParkWetReport
 import com.example.skateparkisitdry.model.Skatepark
 import com.example.skateparkisitdry.model.WeatherResponse
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 
 data class ParkDetailUiState( // Holds skatepark data for screen
@@ -29,12 +32,15 @@ data class ParkDetailUiState( // Holds skatepark data for screen
     val weather: WeatherResponse? = null, //can be null or missing
     val rainNow: Boolean = false,
     val lastRainHoursAgo: Int? = null,
-    val nextDry: LocalDateTime? = null // when park next dry or null if already dry
+    val nextDry: LocalDateTime? = null, // when park next dry or null if already dry
+    val reportedTimeHoursAgo: Long? = null, // how long ago reported wet, null if no report in use
+    val weatherError: Boolean = false // true when anything weather fails false when passes
 )
 
 class SkateparkDetailsViewModel(
     private val parkRepository: SkateparkRepository,
-    private val weatherRepository: WeatherRepository
+    private val weatherRepository: WeatherRepository,
+    private val wetReportRepository: WetReportRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ParkDetailUiState())
@@ -51,30 +57,60 @@ class SkateparkDetailsViewModel(
     }
 
     fun reportWet() { // Update the ui when user says park is wet
-        val park = _uiState.value.park
-        val weather = _uiState.value.weather
+        val park = _uiState.value.park ?: return
+        val weather = _uiState.value.weather ?: return
 
-        if (park == null || weather == null) { // weather not loaded so just show wet
-            _uiState.update { it.copy(status = ParkStatus.WET) }
-            return
-        }
 
-        // user says wet now, so start from a soaked surface and calculate from forecast
-        val drying = DryingModel.compute(park, weather.hourly, LocalDateTime.now(), wetNow = true)
+        viewModelScope.launch {
 
-        _uiState.update {
-            it.copy(status = ParkStatus.WET, nextDry = drying.nextDry)
+            try {                        // truncated changes to the nearest hour
+                val now = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)  // Hourly date like weather is
+                wetReportRepository.saveWetReport(
+                    parkId = park.id,              // Save that wet park was reported with time
+                    wetReport = ParkWetReport(wet = true, timeReported = now.toString())
+                )
+
+                // user says wet now, so start from a soaked surface and calculate from forecast
+                val drying = DryingModel.compute(park, weather.hourly, now, wetSince = now)
+
+                _uiState.update {
+                    it.copy(status = drying.status, nextDry = drying.nextDry, reportedTimeHoursAgo =
+                        if(drying.status == ParkStatus.WET) 0L else null)
+                }
+
+            } catch (t: Throwable){
+
+                Log.e("SkateparkDetailsVM", "FAILED to save report", t) // L
+
+            }
+
+
+
+
+
         }
     }
 
     private fun loadWeather(park: Skatepark){
         viewModelScope.launch{ // canceled if user exits screen
+            _uiState.update { it.copy(weatherError = false)} // ensure error is false before trying
             try{
                 val weather = weatherRepository.getForecast(park.latitude, park.longitude)
 
                 val now = LocalDateTime.now()
                 val hours = weather.hourly.time.map { LocalDateTime.parse(it)}
                 val nowIndex = hours.indexOfLast { !it.isAfter(now) }
+
+                val report = try{  // If report fails to be retrieved just throw error instead of crashing
+                    wetReportRepository.getWetReport(park.id)
+                } catch (t: Throwable){
+                    Log.e("SkateparkDetailsVM", "FAILED to load report", t)
+                    null
+                }
+
+                // Report only if is wet,  parse the time so model can use
+                val reportTime = report?.takeIf { it.wet }?.timeReported?.let { runCatching {LocalDateTime.parse(it)}.getOrNull() } // wrong value doesnt destroy screen
+
 
                 val rainNow = nowIndex >= 0 &&
                         (weather.hourly.precipitation.getOrNull(nowIndex) ?: 0.0) > 0.0
@@ -83,7 +119,7 @@ class SkateparkDetailsViewModel(
                     (weather.hourly.precipitation.getOrNull(it) ?: 0.0) > 0.0
                 }
 
-                val drying = DryingModel.compute(park, weather.hourly, now) // Check drying formula for specific skatepark at this time
+                val drying = DryingModel.compute(park, weather.hourly, now, wetSince = now) // Check drying formula for specific skatepark at this time
 
                 _uiState.update {
                     it.copy(
@@ -91,11 +127,14 @@ class SkateparkDetailsViewModel(
                         rainNow = rainNow,
                         lastRainHoursAgo = lastRainIndex?.let { index -> nowIndex - index },
                         status = drying.status,
-                        nextDry = drying.nextDry
+                        nextDry = drying.nextDry,
+                        reportedTimeHoursAgo = if(drying.status == ParkStatus.WET && drying.recievedReport && reportTime != null){
+                            ChronoUnit.HOURS.between(reportTime, now)
+                        } else null
                     )
                 }
 
-            } catch(t: Throwable){                              // Log instead of crashing
+            } catch(t: Throwable){                              // log error instead of crash
                 Log.e("SkateparkDetailsVM", "FAILED to load weather", t)
             }
         }
@@ -107,9 +146,12 @@ class SkateparkDetailsViewModel(
                 val application = (this[APPLICATION_KEY] as SkateparkApplication) // Get running instance of SkateparkApplication
                 val parkRepository = application.container.skateparkRepository
                 val weatherRepository = application.container.weatherRepository
+                val wetReportRepository = application.container.wetReportRepository
+
                 SkateparkDetailsViewModel(
                     parkRepository = parkRepository,
-                    weatherRepository = weatherRepository
+                    weatherRepository = weatherRepository,
+                    wetReportRepository = wetReportRepository
                 )
             }
         }

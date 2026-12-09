@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -48,7 +50,8 @@ fun ParkDetailScreen(  // Draw the screen
             Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(30.dp),
+                .padding(30.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             val park = uiState.park
@@ -90,6 +93,23 @@ fun ParkDetailScreen(  // Draw the screen
                     Text(text = it, style = MaterialTheme.typography.bodyLarge)
                 }
 
+                if(uiState.weatherError){
+                    Text(
+                        text = stringResource(R.string.weather_failed),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+
+                uiState.reportedTimeHoursAgo?.let { hours ->  // Show how long ago depending on the datetime val
+                    val text = when {
+                        hours <= 1L -> stringResource(R.string.reported_wet_recently)
+                        else -> stringResource(R.string.reported_wet_time, hours)
+                    }
+                    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+                }
+
+
                 Text(text = stringResource(statusText))
 
                 uiState.nextDry?.let { next -> // only draws when there is value
@@ -99,13 +119,15 @@ fun ParkDetailScreen(  // Draw the screen
                     )
                 }
 
-                Button(
-                    onClick = onWetClick, // When user clicks "Wet?"
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                ) {
-                    Text(stringResource(R.string.wet_questionmark))
+                if(park.parkType != ParkType.INDOOR) { // Only show wet button if outdoor park since indoor cant be wet
+                    Button(
+                        onClick = onWetClick, // When user clicks "Wet?"
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                    ) {
+                        Text(stringResource(R.string.wet_questionmark))
+                    }
                 }
             }
         }

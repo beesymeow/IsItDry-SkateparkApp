@@ -2,10 +2,13 @@ package com.example.skateparkisitdry
 
 import com.example.skateparkisitdry.data.NetworkSkateparkRepository
 import com.example.skateparkisitdry.data.NetworkWeatherRepository
+import com.example.skateparkisitdry.data.NetworkWetReportRepository
 import com.example.skateparkisitdry.data.SkateparkApiService
 import com.example.skateparkisitdry.data.SkateparkRepository
 import com.example.skateparkisitdry.data.WeatherApiService
 import com.example.skateparkisitdry.data.WeatherRepository
+import com.example.skateparkisitdry.data.WetReportApiService
+import com.example.skateparkisitdry.data.WetReportRepository
 import kotlinx.serialization.json.Json
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -16,6 +19,7 @@ import okhttp3.MediaType
 interface AppContainer {
     val skateparkRepository: SkateparkRepository
     val weatherRepository: WeatherRepository
+    val wetReportRepository: WetReportRepository
 }
 
 class DefaultAppContainer : AppContainer {
@@ -24,7 +28,7 @@ class DefaultAppContainer : AppContainer {
     private val weatherBaseUrl = "https://api.open-meteo.com/"
 
     private val json = Json {
-        ignoreUnknownKeys = true // New fields in database skipped if will crash the app
+        ignoreUnknownKeys = true // New fields in database skipped if will crash app
         coerceInputValues = true
     }
     private val parkRetrofit by lazy {
@@ -56,4 +60,14 @@ class DefaultAppContainer : AppContainer {
     override val weatherRepository: WeatherRepository by lazy { // ViewModel abstracted from open meteo
         NetworkWeatherRepository(apiService = weatherApiService)
     }
+
+
+    private val wetReportApiService: WetReportApiService by lazy {
+        parkRetrofit.create(WetReportApiService::class.java)
+    }
+
+    override val wetReportRepository: WetReportRepository by lazy {  // ViewModel abstracted from firebase
+        NetworkWetReportRepository(apiService = wetReportApiService)
+    }
+
 }

@@ -4,7 +4,8 @@ import java.time.LocalDateTime
 
 data class DryingResult ( // what the model calculates
     val status: ParkStatus,
-    val nextDry: LocalDateTime? // null if not dry by max forecast day
+    val nextDry: LocalDateTime?, // null if not dry by max forecast day
+    val recievedReport: Boolean = false // true when user submits report, false otherwise
 )
 
 object DryingModel {
@@ -43,7 +44,13 @@ object DryingModel {
         return maxOf(0.0, afterRain - (drying ?: 0.0) * ET0_SCALE * factor)
     }
 
-    fun compute(park: Skatepark, hourly: HourlyWeather, now: LocalDateTime, wetNow: Boolean = false): DryingResult {
+    fun compute(
+        park: Skatepark,
+        hourly: HourlyWeather,
+        now: LocalDateTime,
+        wetSince: LocalDateTime? = null): DryingResult   // time report was recieved can be null when no report recieved recently
+
+    {
         // indoor parks dont depend on the weather
         if (park.parkType == ParkType.INDOOR) return DryingResult(ParkStatus.DRY, null)
 
@@ -54,22 +61,27 @@ object DryingModel {
         val capacity = surfaceCapacity(park.drainage)
         val factor = dryingFactor(park)
 
+        //start from when report was recieved if already raining and if older than can see ignore it
+        val reportIndex = wetSince?.let { since -> times.indexOfLast { !it.isAfter(since) }} ?: -1
+        val haveReport = reportIndex in 0..nowIndex
+
+
         // Get the water amonut history
-        var water = if(wetNow) capacity else 0.0
-        if(!wetNow) {
-            for (i in 0..nowIndex) {
-                water = hourLater(
-                    water,
-                    hourly.precipitation.getOrNull(i), // null hour counts as no rain
-                    hourly.dryingMm.getOrNull(i),      // null hour counts as no drying
-                    capacity,
-                    factor
-                )
-            }
+        var water = if(haveReport) capacity else 0.0
+        val startIndex = if(haveReport) reportIndex + 1 else 0  // get filtered time of report
+        for (i in startIndex..nowIndex) {
+            water = hourLater(
+                water,
+                hourly.precipitation.getOrNull(i), // null hour counts as no rain
+                hourly.dryingMm.getOrNull(i),      // null hour counts as no drying
+                capacity,
+                factor
+            )
         }
 
+
         // already dry so no prediction needed
-        if (water < DRY_ENOUGH_SKATE) return DryingResult(ParkStatus.DRY, null)
+        if (water < DRY_ENOUGH_SKATE) return DryingResult(ParkStatus.DRY, null, recievedReport = haveReport)
 
         // if still wet, loop through the forecast until its below the threshold
         for (i in nowIndex + 1 until times.size) {
@@ -80,10 +92,10 @@ object DryingModel {
                 capacity,
                 factor
             )
-            if (water < DRY_ENOUGH_SKATE) return DryingResult(ParkStatus.WET, times[i]) // first hour it is dry
+            if (water < DRY_ENOUGH_SKATE) return DryingResult(ParkStatus.WET, times[i], recievedReport = haveReport) // first hour it is dry
         }
 
-        return DryingResult(ParkStatus.WET, null) // still wet when the forecast runs out
+        return DryingResult(ParkStatus.WET, null, recievedReport = haveReport) // still wet when the forecast runs out
     }
 
 }
