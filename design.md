@@ -6,33 +6,78 @@ Cameron Munro
 #### Matriculation Number
 2424161
 
-## App Name: IsItDry (Skatepark App)
+## App Overview
 
-Android Studio made app using kotlin and implementing weather API to display if a skatepark is dry or when it 
-will be dry next by calculating drying speed and time since last rainfall. Also with features to record tricks 
-you have done to a log and post tricks for other users to see and interact with.
+# App Name: IsItDry (Skatepark App)
 
-## Basic UI
-The app loads onto a screen with the (nearest to them or last visited) skatepark displayed. This includes widgets
-displaying current status of park, dry or wet, and how long till dry if needed. There is a button for the user to press if
-the skatepark is wet ("Wet?") which then asks some information (When did rain stop?) then updates that park's page.
+Lists over 200 skateparks in scotland, sorted by name and including address and park type. The main feature is seeing if the park is wet or dry and when its next dry using a weather API and a drying calculation based on grass drying time modified for concrete of different types and drainage. Users can report if a park is wet and not showing on the app which stores the report in a database so other users can recieve the report. Indoor parks only show as dry but are kept so users can still find their location.
 
-## Basic Interactivity
-When users interact with the "Wet?" button they are displayed a form which asks some details about the rain and dryness of the
-park. If the park is displayed as dry but a user enters it's wet the page updates to display that it's currently wet.
+# Requirements Met
+MUST - Basic UI, Basic Interactivity, State Management.
+SHOULD - Lists in UI, Architecture Components, Multi-Screen Navigation, Internet Data, Error Handling.
+COULD - None
 
-## Screen Management
+## UI/UX and View Layer
 
-## Lists in UI
+`Screenchots/List1.png` `Screenchots/List2.png` `Screenchots/Details1.png` `Screenchots/Details2.png` `Screenchots/Details3.png`
 
-## Architecture Components
 
-## Multi-Screen Navigation
-The app has multiple screens as each park has it's own. Navigation between them is done by either search bar or the list containing 
-available to view parks. (Write about user posts and clips and such here)
 
-## Internet Data
-The app's core functionality is using (weather data) to know if the skatepark is dry. If the API says it's raining in an area
-the display of the park will display raining on the UI via image and text.
+"ParkListScreen" uses scaffold with lazycolumn of the clickable skatepark cards. They show skatepark name and "marqueed" address. While loading a CircularProgressIndicator shows. Error message with retry button shows when park list fails to load, option to retry so close and reopen app is not needed. "ParkDetailScreen" is a column of multiple text functions showing park name, address what3words, when rained, current status, when reported, and timeToNextDry. A "Wet?" button recieves input for users to report a wet park, report is a single tap and will update the screen instantly with "reported | just now"
 
-## Error Handling
+Vertical arrangement keeps a good space between items, Material.Typography styles display text at better size. Strings displayed are in strings.xml allowing translation, except from parts that dont need translated like addresses what3words and park name.
+
+"ParkListScreen" and "ParkDetailScreen" are stateless, they recieve values as parameters and send values as functions. Their states go to the "ParkListRoute" and "ParkDetailRoute" composables, then to parklist and parkdetails ViewModels.
+
+When the device rotates the same column layout is used with its state being preserved and sizes to the full width of the screen. It works the same as portrait with scrolling and tapping to navigate.
+
+## MVVM Architecture & State Manegement
+
+"ParkListViewModel" exposes "ParkListUiState(parks: List, isLoading: Bool, errorMessage: String).
+"SkateparkDetailViewModel" exposes "ParkDetailUiState(park: Skatepark, status: parkStatus, weather: WeatherResponse, rainNow: Bool, lastRainHousrsAgo: Int, nextDry: LocalDateTime, reportedTimeHoursAgo: Long, weatherError: Bool). Both have private MutableStateFlow which exposes a read-only StateFlow, that gets collected by .collectAsStateWithLifecycle. During configuration change the data isnt reloaded because the ViewModel survives and its state is held seperately.
+
+User clicks "Wet?" to report wet - onWetClick triggers reportWet() - reportWet saves report to wetReportRepo & runs drying calc for a full soaked park, is copied to uiState - WetReportRepo sends report to wetReportApiService & StateFlow sends the new state - Screen is recomposed with updated status, hours ago reported and time to dry & Api service uses PUT which just replaces with new value and it uses url with that parkid to send time and bool from report of that park to db as json. 
+
+Weather, wetReport and Park Repositories contain classes of fields shaped like their json so can be filled without manual map. @Serializable handles the object to json and back code. Retrofit turns the @Get wireframe into actual https request, it wraps api service calls in AppContainer so the ViewModel doesnt manage the url or any json. There is no local db so repos only pass data from the api. AppContainer builds once for ViewModel factories to read, (loss of internet only loses the reports and weather data not the park list).
+
+No locally stored data so no Room db. All payload structures for GET and PUT parks, reports and weather below.
+
+
+```json
+// GET https://skateparkapp-a7248-default-rtdb.europe-west1.firebasedatabase.app/parks.json  
+{ "alloa-skatepark": { "id": "alloa-skatepark", "name": "Alloa Skatepark",
+  "address": "Bowmar Centre, Scott Crescent, Alloa, Clackmannanshire, Scotland, FK10 1BT",
+  "what3words": "eyebrows.lorry.remembers", "parkType": "OUTDOOR",
+  "latitude": 56.11, "longitude": -3.79, "drainage": "GOOD",
+  "shade": "PARTLY", "surface": "WOOD", "sourceUrl": "[https://…](https://skateparks.skateboardscotland.com/view/alloa-skatepark/)" } }
+```
+One park for example but url sends list of over 200 objects keyed by id with same structure as below
+
+```json
+// GET/PUT https://skateparkapp-a7248-default-rtdb.europe-west1.firebasedatabase.app/reports/alloa-skatepark.json
+{ "wet": true, "timeReported": "2026-12-08T23:00" }
+```
+ Goes to reports section instead of whole list. GET just sends the obj below, PUT replaces the current db entry with below and sends new entry back.
+
+ ```json
+
+// GET https://api.open-meteo.com/v1/forecast?latitude=56.621253&longitude=-3.869431&hourly=precipitation,et0_fao_evapotranspiration&past_days=2&forecast_days=2&timezone=Europe/London 
+{ "hourly": { "time": ["2026-12-09T00:00"],
+  "precipitation": [0.0], "et0_fao_evapotranspiration": [0.02] } }
+
+ignoreUnknownKeys = true  // lets extra responses from open-meteo be ignored in the app.
+
+```
+ Requests the hourly forecast  for past 2 and future 2 days at the lat lon sent. sends back hourly precipitatin with time and the evapotranspiration which is the mm of water lost per hour from a crop, used (with no scientific proof) to measure concrete drying time.
+ 
+## Navigation & Resilience
+
+"ParkScreen" is an enum of "ParkList" and "ParkDetail". The navhost starts on list where click calls navigate(ParkScreen.ParkDetail.name). Routes are fixed names, selectPark() stores the id in SkateparkRepository.selectedParkId, ParkDetailsViewModel gets it from there. 
+
+Network calls are in try/catch wrappers and display in Text(). Failed park load shows that with a retry button, failed getWeather shows error, failed saveReport shows error.
+
+
+
+
+
+
