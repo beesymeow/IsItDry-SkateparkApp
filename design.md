@@ -26,7 +26,7 @@ COULD - None
 
 "ParkListScreen" uses scaffold with lazycolumn of the clickable skatepark cards. Shows name and "marqueed" address. While loading CircularProgressIndicator shows. Error message with retry button shows when park list fails, option to retry so dont need reopen app. "ParkDetailScreen" is a column of text composables showing park name, address, what3words, whenrained, currentstatus, whenreported, and timeToNextDry. A "Wet?" button recieves input and updates the screen instantly with "reported | just now"
 
-Vertical arrangement keeps space between items, Material.Typography styles display text at better size. Strings live in strings.xml allowing translation, except addresses what3words, park name.
+Strings live in strings.xml allowing translation, except addresses what3words, park name.
 
 Screen composables are stateless, they recieve values as parameters and send as functions. Their states go to the Route composables, then to parklist and parkdetails ViewModels.
 
