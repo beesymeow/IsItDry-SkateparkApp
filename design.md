@@ -21,7 +21,7 @@ COULD - None
 
 ![Park List Portrait](./Screenshots/List1.PNG)  ![Park List Landscape](./Screenshots/List2.PNG)
 ![Park Details Raining Now](./Screenshots/Details1.PNG) ![Park Details Reported Wet Past](./Screenshots/Details3.PNG)
-![Park Details Reported Wet Now](./Screenshots/Details2.PNG) ![No load](./Screenshots/NoLoad.JPEG) 
+![Park Details Reported Wet Now](./Screenshots/Details2.PNG) ![No load](./Screenshots/NoLoad.jpg) 
 
 
 "ParkListScreen" uses scaffold with lazycolumn of the clickable skatepark cards. They show skatepark name and "marqueed" address. While loading a CircularProgressIndicator shows. Error message with retry button shows when park list fails to load, option to retry so close and reopen app is not needed. "ParkDetailScreen" is a column of multiple text functions showing park name, address what3words, when rained, current status, when reported, and timeToNextDry. A "Wet?" button recieves input for users to report a wet park, report is a single tap and will update the screen instantly with "reported | just now"
