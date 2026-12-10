@@ -10,7 +10,7 @@ Cameron Munro
 
 # App Name: IsItDry (Skatepark App)
 
-Lists over 200 skateparks in scotland, sorted by name and including address and park type. The main feature is seeing if the park is wet or dry and when its next dry using a weather API and a drying calculation based on grass drying time modified for concrete of different types and drainage. Users can report if a park is wet and not showing on the app which stores the report in a database so other users can recieve the report. Indoor parks only show as dry but are kept so users can still find their location.
+Lists 239 skateparks, sorted by name and including address and type. Shows if the park is wet or dry and when its next dry using a weather API and drying calculation based on evapotranspiration for concrete. Users report if park is wet and not showing on app which stores a report in the database, asllows other users to recieve the report. Indoor parks only show dry but are kept so users can find their location.
 
 # Requirements Met
 MUST - Basic UI, Basic Interactivity, State Management.
@@ -24,24 +24,22 @@ COULD - None
 ![Park Details Reported Wet Now](./Screenshots/Details2.PNG) ![No load](./Screenshots/NoLoad.jpg) 
 
 
-"ParkListScreen" uses scaffold with lazycolumn of the clickable skatepark cards. They show skatepark name and "marqueed" address. While loading a CircularProgressIndicator shows. Error message with retry button shows when park list fails to load, option to retry so close and reopen app is not needed. "ParkDetailScreen" is a column of multiple text functions showing park name, address what3words, when rained, current status, when reported, and timeToNextDry. A "Wet?" button recieves input for users to report a wet park, report is a single tap and will update the screen instantly with "reported | just now"
+"ParkListScreen" uses scaffold with lazycolumn of the clickable skatepark cards. Shows name and "marqueed" address. While loading CircularProgressIndicator shows. Error message with retry button shows when park list fails, option to retry so dont need reopen app. "ParkDetailScreen" is a column of text composables showing park name, address, what3words, whenrained, currentstatus, whenreported, and timeToNextDry. A "Wet?" button recieves input and updates the screen instantly with "reported | just now"
 
-Vertical arrangement keeps a good space between items, Material.Typography styles display text at better size. Strings displayed are in strings.xml allowing translation, except from parts that dont need translated like addresses what3words and park name.
+Vertical arrangement keeps space between items, Material.Typography styles display text at better size. Strings live in strings.xml allowing translation, except addresses what3words, park name.
 
-"ParkListScreen" and "ParkDetailScreen" are stateless, they recieve values as parameters and send values as functions. Their states go to the "ParkListRoute" and "ParkDetailRoute" composables, then to parklist and parkdetails ViewModels.
-
-When the device rotates the same column layout is used with its state being preserved and sizes to the full width of the screen. It works the same as portrait with scrolling and tapping to navigate.
+Screen composables are stateless, they recieve values as parameters and send as functions. Their states go to the Route composables, then to parklist and parkdetails ViewModels.
 
 ## MVVM Architecture & State Manegement
 
 "ParkListViewModel" exposes "ParkListUiState(parks: List, isLoading: Bool, errorMessage: String).
-"SkateparkDetailViewModel" exposes "ParkDetailUiState(park: Skatepark, status: parkStatus, weather: WeatherResponse, rainNow: Bool, lastRainHousrsAgo: Int, nextDry: LocalDateTime, reportedTimeHoursAgo: Long, weatherError: Bool). Both have private MutableStateFlow which exposes a read-only StateFlow, that gets collected by .collectAsStateWithLifecycle. During configuration change the data isnt reloaded because the ViewModel survives and its state is held seperately.
+"SkateparkDetailViewModel" exposes "ParkDetailUiState(park: Skatepark, status: parkStatus, weather: WeatherResponse, rainNow: Bool, lastRainHousrsAgo: Int, nextDry: LocalDateTime, reportedTimeHoursAgo: Long, weatherError: Bool). Both have private MutableStateFlow which exposes a read-only StateFlow, collected by .collectAsStateWithLifecycle. During re-configuration the data isnt reloaded the ViewModel survives and its state is kept.
 
-User clicks "Wet?" to report wet - onWetClick triggers reportWet() - reportWet saves report to wetReportRepo & runs drying calc for a full soaked park, is copied to uiState - WetReportRepo sends report to wetReportApiService & StateFlow sends the new state - Screen is recomposed with updated status, hours ago reported and time to dry & Api service uses PUT which just replaces with new value and it uses url with that parkid to send time and bool from report of that park to db as json. 
+User clicks "Wet?" - onWetClick triggers reportWet() - reportWet saves report to wetReportRepo & runs drying calc for a full soaked park, is copied to uiState - WetReportRepo sends report to wetReportApiService & StateFlow sends the new state - Screen is recomposed with updated status, hours ago reported and time to dry & Api service uses PUT which just replaces with new value and it uses url with that parkid to send time and bool from report of that park to db as json. 
 
-Weather, wetReport and Park Repositories contain classes of fields shaped like their json so can be filled without manual map. @Serializable handles the object to json and back code. Retrofit turns the @Get wireframe into actual https request, it wraps api service calls in AppContainer so the ViewModel doesnt manage the url or any json. There is no local db so repos only pass data from the api. AppContainer builds once for ViewModel factories to read, (loss of internet only loses the reports and weather data not the park list).
+Weather, wetReport and Park Repositories are shaped like their json so can be filled without manual map, @Serializable does that. Retrofit turns the @GET@PUT wireframes into https requests, it wraps api service calls in AppContainer so the ViewModel doesnt manage the url or json. There is no local db so repos only pass data from the api. AppContainer builds once for ViewModel factories to read, (loss of internet only loses the reports and weather data not the park list).
 
-No locally stored data so no Room db. All payload structures for GET and PUT parks, reports and weather below.
+No locally stored data so no Room db. All payload structures for @GET@PUT parks, reports and weather.
 
 
 ```json
