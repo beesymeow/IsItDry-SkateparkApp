@@ -93,9 +93,16 @@ fun ParkDetailScreen(  // Draw the screen
                     Text(text = it, style = MaterialTheme.typography.bodyLarge)
                 }
 
-                if(uiState.weatherError){
+                if(uiState.weatherError){  // Show weather error on screen
                     Text(
                         text = stringResource(R.string.weather_failed),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+                if(uiState.reportError){  //show report error on screen
+                    Text(
+                        text = stringResource(R.string.report_failed),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }

@@ -34,7 +34,8 @@ data class ParkDetailUiState( // Holds skatepark data for screen
     val lastRainHoursAgo: Int? = null,
     val nextDry: LocalDateTime? = null, // when park next dry or null if already dry
     val reportedTimeHoursAgo: Long? = null, // how long ago reported wet, null if no report in use
-    val weatherError: Boolean = false // true when anything weather fails false when passes
+    val weatherError: Boolean = false, // true when anything weather fails false when passes
+    val reportError: Boolean = false
 )
 
 class SkateparkDetailsViewModel(
@@ -63,6 +64,8 @@ class SkateparkDetailsViewModel(
 
         viewModelScope.launch {
 
+            _uiState.update { it.copy(reportError = false) } // ensure false before trying
+
             try {                        // truncated changes to the nearest hour
                 val now = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)  // Hourly date like weather is
                 wetReportRepository.saveWetReport(
@@ -81,6 +84,7 @@ class SkateparkDetailsViewModel(
             } catch (t: Throwable){
 
                 Log.e("SkateparkDetailsVM", "FAILED to save report", t) // L
+                _uiState.update { it.copy(reportError = true) } // error shown on screen
 
             }
 

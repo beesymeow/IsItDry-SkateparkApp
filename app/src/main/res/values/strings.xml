@@ -23,4 +23,5 @@
     <string name="reported_wet_time">Reported Wet | %1$d hours ago</string>
     <string name = "weather_failed"> Couldn\'t load weather.</string>
     <string name="retry_questionmark">Retry?</string>
+    <string name="report_failed">Couldn\'t save report</string>
 </resources>
